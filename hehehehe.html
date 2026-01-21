@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>For Vaishnavi 🌸</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;1,500&display=swap" rel="stylesheet">
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',sans-serif;}
+body{height:100vh;overflow:hidden;color:white}
+
+/* BACKGROUND */
+#bg{
+  position:fixed;
+  inset:0;
+  background-size:cover;
+  background-position:center;
+  filter: blur(3px) brightness(1.15) contrast(1.1) saturate(1.2);
+  transform:scale(1.05);
+  transition:background-image 1s ease;
+}
+#overlay{
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,.45);
+}
+
+/* CENTER */
+.container{
+  position:relative;
+  z-index:2;
+  height:100vh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:20px;
+}
+
+/* CARD */
+.card{
+  max-width:420px;
+  width:100%;
+  background:rgba(255,255,255,.12);
+  backdrop-filter:blur(14px);
+  border-radius:22px;
+  padding:28px;
+  display:flex;
+  flex-direction:column;
+  animation:fade .6s ease;
+}
+@keyframes fade{
+  from{opacity:0;transform:translateY(20px)}
+  to{opacity:1;transform:translateY(0)}
+}
+
+h1{text-align:center;font-size:26px;margin-bottom:12px}
+p{font-size:15px;opacity:.95;margin-bottom:15px}
+
+button{
+  width:100%;
+  padding:12px;
+  border:none;
+  border-radius:14px;
+  font-size:16px;
+  cursor:pointer;
+  background:linear-gradient(135deg,#7f7cff,#b983ff);
+  color:white;
+}
+
+.options button{
+  margin-top:8px;
+  background:rgba(255,255,255,.18)
+}
+.options button:hover{
+  background:rgba(255,255,255,.32)
+}
+
+.small{font-size:13px;opacity:.85}
+
+/* LETTER */
+.letter{
+  font-family:'Playfair Display',serif;
+  font-size:16px;
+  line-height:1.8;
+  text-align:left;
+  margin-bottom:auto;
+}
+
+/* WHEEL */
+.wheel-container{
+  position:relative;
+  width:220px;height:220px;
+  margin:20px auto;
+}
+.wheel{
+  width:100%;height:100%;
+  border-radius:50%;
+  border:8px solid #fff;
+  background:
+    conic-gradient(
+      #ff7675 0deg 90deg,
+      #74b9ff 90deg 180deg,
+      #55efc4 180deg 270deg,
+      #ffeaa7 270deg 360deg
+    );
+  transition:transform 4s cubic-bezier(.17,.67,.12,.99);
+}
+.pointer{
+  position:absolute;
+  top:-14px;left:50%;
+  transform:translateX(-50%);
+  width:0;height:0;
+  border-left:12px solid transparent;
+  border-right:12px solid transparent;
+  border-bottom:20px solid white;
+}
+</style>
+</head>
+
+<body>
+
+<div id="bg"></div>
+<div id="overlay"></div>
+
+<div class="container">
+  <div class="card" id="card"></div>
+</div>
+
+<audio id="music"></audio>
+
+<script>
+let score=0,index=0,retry=false,currentAnime="";
+const bg=document.getElementById("bg");
+const card=document.getElementById("card");
+const music=document.getElementById("music");
+
+const endingImage="images/ending.jpeg";
+
+/* QUESTIONS */
+const quiz=[
+ {anime:"naruto",bg:"images/naruto1.jpg",song:"music/naruto.mp3",
+  q:"Naruto’s refusal to give up on Sasuke represents his rejection of?",
+  o:["Destiny decided by pain","System","Failure","Hatred"],a:0},
+
+ {anime:"naruto",bg:"images/naruto2.jpg",song:"music/naruto.mp3",
+  q:"Iruka’s acknowledgment healed Naruto because it?",
+  o:["Training","Protection","Validation","Guidance"],a:2},
+
+ {anime:"naruto",bg:"images/naruto3.png",song:"music/naruto.mp3",
+  q:"Naruto’s idea of Hokage opposes the belief that?",
+  o:["Power = respect","Inherited leadership","Fear rules","Strength unites"],a:0},
+
+ {anime:"spy",bg:"images/spy1.jpg",song:"music/spy.mp3",
+  q:"Loid’s conflict exists because his mission contradicts his?",
+  o:["Discipline","Instincts","Attachment","Fear"],a:2},
+
+ {anime:"spy",bg:"images/spy2.jpg",song:"music/spy.mp3",
+  q:"Anya hides her power mainly due to?",
+  o:["Fear of rejection","Secrecy","Awareness","Innocence loss"],a:0},
+
+ {anime:"spy",bg:"images/spy3.jpg",song:"music/spy.mp3",
+  q:"Spy×Family’s irony is peace is protected through?",
+  o:["Violence","Deception","Love","Ignorance"],a:1},
+
+ {anime:"mashle",bg:"images/mashle1.jpg",song:"music/mashle.mp3",
+  q:"Mash challenges society by proving?",
+  o:["Magic fails","Effort rivals destiny","Strength beats intellect","Rules are fake"],a:1},
+
+ {anime:"mashle",bg:"images/mashle2.jpg",song:"music/mashle.mp3",
+  q:"Mash’s calm reflects his?",
+  o:["Unawareness","Maturity","Lack of ego","Faith"],a:2},
+
+ {anime:"mashle",bg:"images/mashle3.jpg",song:"music/mashle.mp3",
+  q:"Mashle satirizes a world where worth is measured by?",
+  o:["Birth","Obedience","Power systems","Hierarchy"],a:3}
+];
+
+/* WELCOME */
+function welcome(){
+  bg.style.backgroundImage="url('images/welcome.jpeg')";
+  card.innerHTML=`
+    <h1>Welcome Vaishnavi 🌸</h1>
+    <p style="text-align:center">A small anime journey made just for you.</p>
+    <button onclick="start()">Start</button>`;
+}
+
+/* START */
+function start(){
+  score=0;index=0;retry=false;currentAnime="";
+  loadQ();
+}
+
+/* LOAD QUESTION */
+function loadQ(){
+  const q=quiz[index];
+  bg.style.backgroundImage=`url('${q.bg}')`;
+
+  if(currentAnime!==q.anime){
+    currentAnime=q.anime;
+    music.src=q.song;
+    music.loop=true;
+    music.volume=.4;
+    music.play().catch(()=>{});
+  }
+
+  card.innerHTML=`
+    <h1>Question ${index+1}/9</h1>
+    <p>${q.q}</p>
+    <div class="options">
+      ${q.o.map((x,i)=>`<button onclick="ans(${i})">${x}</button>`).join("")}
+    </div>`;
+}
+
+/* ANSWER */
+function ans(i){
+  if(i===quiz[index].a){
+    score++;retry=false;index++;
+    index<quiz.length?loadQ():showMessage();
+  }else{
+    if(!retry){retry=true;alert("Just try one more time 🙂");}
+    else{retry=false;index++;index<quiz.length?loadQ():showMessage();}
+  }
+}
+
+/* PERSONAL MESSAGE + CONDITIONAL WHEEL BUTTON */
+function showMessage(){
+  music.pause();
+
+  let wheelBtn = score>=7
+    ? `<button onclick="showWheel()">Spin the Wheel 🎡</button>`
+    : `<p class="small" style="text-align:center">
+         You were really close 🌸<br>
+         Keep going — good things are ahead.
+       </p>`;
+
+  card.innerHTML=`
+    <h1>For You 🌸</h1>
+    <div class="letter">
+      Hey buddy,<br><br>
+
+      I know this phase asks you to be focused and serious
+      about what truly matters.<br><br>
+
+      Still, remember this —
+      no matter how busy or tangled things feel,
+      I’m always just <b>a message or a call away</b>.<br><br>
+
+      You carry a rare balance of calmness and sharp thinking,
+      and that makes you genuinely special 🌱
+    </div>
+    ${wheelBtn}`;
+}
+
+/* REALISTIC WHEEL + ENDING */
+function showWheel(){
+  const rewards=["🍽️ Treat","🍫 Chocolate","👑 You’re the Boss","😄 Better Luck Next Time"];
+  const pick=Math.floor(Math.random()*rewards.length);
+  const deg=1800+(360-(pick*90+45));
+
+  card.innerHTML=`
+    <h1>🎡 Mystery Wheel</h1>
+    <div class="wheel-container">
+      <div class="pointer"></div>
+      <div class="wheel" id="wheel"></div>
+    </div>
+    <p class="small" style="text-align:center">Spinning...</p>`;
+
+  setTimeout(()=>document.getElementById("wheel").style.transform=`rotate(${deg}deg)`,100);
+
+  setTimeout(()=>{
+    bg.style.backgroundImage=`url('${endingImage}')`;
+    card.innerHTML=`
+      <h1>You Won 🎉</h1>
+      <p style="font-size:22px;text-align:center"><b>${rewards[pick]}</b></p>
+      <p class="small" style="text-align:center">Thank you for playing 🌸</p>`;
+  },4500);
+}
+
+/* INIT */
+welcome();
+</script>
+
+</body>
+</html>
